@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Regalo de Aniversario | El Océano de Nuestro Amor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Dancing Script', 'Georgia', 'Times New Roman', cursive, serif;
+            background-color: #000;
+        }
+
+        /* Pantalla 1: Océano en movimiento + recuadro para escribir */
+        .screen-ocean {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #001d3d, #000814);
+            z-index: 10;
+            transition: opacity 2s cubic-bezier(0.2, 0.9, 0.4, 1.1), visibility 2s;
+            opacity: 1;
+            visibility: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Canvas para el océano animado */
+        #oceanCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Contenedor del recuadro de escritura */
+        .input-container {
+            position: relative;
+            z-index: 20;
+            background: rgba(255, 245, 240, 0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 215, 200, 0.4), 0 0 0 6px rgba(255, 140, 100, 0.2);
+            animation: gentleGlow 3s infinite alternate;
+            transition: all 0.4s ease;
+            width: 85%;
+            max-width: 600px;
+        }
+
+        @keyframes gentleGlow {
+            0% {
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 215, 200, 0.4), 0 0 0 6px rgba(255, 140, 100, 0.2);
+            }
+            100% {
+                box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(255, 230, 210, 0.8), 0 0 0 10px rgba(255, 100, 80, 0.4);
+            }
+        }
+
+        .input-container input {
+            width: 100%;
+            background: rgba(255, 250, 245, 0.95);
+            border: none;
+            padding: 18px 28px;
+            font-size: 1.3rem;
+            font-family: 'Courier New', monospace;
+            color: #2c3e4e;
+            text-align: center;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .input-container input:focus {
+            transform: scale(1.02);
+            background: #fffaf7;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.05), 0 8px 24px rgba(0,0,0,0.2);
+        }
+
+        .input-container input::placeholder {
+            color: #b98070;
+            font-size: 1rem;
+            font-style: italic;
+            font-family: 'Dancing Script', cursive;
+            opacity: 0.8;
+        }
+
+        /* Indicador de pista */
+        .romantic-hint {
+            text-align: center;
+            margin-top: 18px;
+            color: #ffddcc;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+            font-family: 'Dancing Script', cursive;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Burbujas decorativas */
+        .bubbles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            backdrop-filter: blur(2px);
+            animation: bubbleUp linear infinite;
+        }
+
+        @keyframes bubbleUp {
+            0% {
+                transform: translateY(100vh) scale(0.4);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-20vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Pantalla Final: Mensaje Romántico - VERSIÓN MÁS SOBRIA Y ELEGANTE */
+        .screen-love {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f0f1f 100%);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease, visibility 2s ease;
+            overflow: hidden;
+        }
+
+        /* Fondo con sutiles ondas de luz (menos recargado) */
+        .screen-love::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(180, 130, 150, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Tarjeta del mensaje - más minimalista y elegante */
+        .message-card {
+            background: rgba(25, 25, 45, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 3rem 3.5rem;
+            max-width: 85%;
+            width: 750px;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(210, 180, 160, 0.25);
+            transform: scale(0.95);
+            animation: elegantReveal 1s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+            border: none;
+        }
+
+        @keyframes elegantReveal {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+                filter: blur(4px);
+            }
+            80% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+
+        .message-card h1 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: #e8dfd4;
+            margin-bottom: 2rem;
+            font-family: 'Dancing Script', cursive;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(210, 180, 150, 0.4);
+            display: inline-block;
+            padding-bottom: 12px;
+        }
+
+        .love-quote {
+            font-size: 2rem;
+            line-height: 1.45;
+            font-family: 'Dancing Script', cursive;
+            color: #f2e8df;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 28px 20px;
+            border-radius: 24px;
+            margin: 20px 0;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            border-left: 2px solid rgba(200, 170, 150, 0.5);
+            border-right: 2px solid rgba(200, 170, 150, 0.5);
+        }
+
+        .heart-deco {
+            font-size: 2rem;
+            display: inline-block;
+            margin: 0 10px;
+            opacity: 0.7;
+            color: #d4b8a8;
+        }
+
+        .sub-message {
+            font-size: 0.95rem;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            color: #b9aa9a;
+            margin-top: 24px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 300;
+            word-spacing: 2px;
+        }
+
+        /* Partículas sutiles (menos corazones, más delicado) */
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -50px;
+            font-size: 1.2rem;
+            opacity: 0.4;
+            animation: riseParticle linear forwards;
+            color: #c9b6a4;
+        }
+
+        @keyframes riseParticle {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Efecto de error si la frase es incorrecta */
+        .error-shake {
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .message-card {
+                padding: 2rem 1.8rem;
+                width: 90%;
+            }
+            .love-quote {
+                font-size: 1.5rem;
+                padding: 20px 16px;
+            }
+            .message-card h1 {
+                font-size: 1.4rem;
+            }
+            .input-container input {
+                font-size: 1rem;
+                padding: 14px 20px;
+            }
+            .heart-deco {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .love-quote {
+                font-size: 1.3rem;
+            }
+            .message-card h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Pantalla Inicial: Océano animado con recuadro para escribir la frase secreta -->
+<div class="screen-ocean" id="screenOcean">
+    <canvas id="oceanCanvas"></canvas>
+    <div class="input-container">
+        <input type="text" id="secretInput" placeholder="✧ Escribe la frase secreta... ✧" autocomplete="off">
+        <div class="romantic-hint">💭 La magía sucedera... 💭</div>
+    </div>
+    <div class="bubbles" id="bubblesContainer"></div>
+</div>
+
+<!-- Pantalla Final: Mensaje romántico de aniversario - Versión más sobria y elegante -->
+<div class="screen-love" id="screenLove">
+    <div class="floating-particles" id="floatingParticles"></div>
+    <div class="message-card">
+        <h1>✦ Para ti, hoy y siempre ✦</h1>
+        <div class="love-quote">
+            <span class="heart-deco">✦</span> 
+            "Espere todo este tiempo para conocerte y ahora me hace falta todo ese tiempo para amarte"
+            <span class="heart-deco">✦</span>
+        </div>
+        <div class="sub-message">— ATT. Jose :D -Te ganaste unas papitas-—</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 1. OCÉANO ANIMADO CON CANVAS ----------
+        const canvas = document.getElementById('oceanCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let time = 0;
+        
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        
+        function drawOcean() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            
+            // Fondo marino profundo
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, '#021a3b');
+            grad.addColorStop(0.5, '#023e5a');
+            grad.addColorStop(1, '#001d2b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+            
+            // Dibujar capas de olas
+            const waveCount = 4;
+            for (let i = 0; i < waveCount; i++) {
+                const amplitude = 20 + i * 12;
+                const frequency = 0.008 + i * 0.002;
+                const speed = 0.6 + i * 0.2;
+                const yOffset = height * (0.5 + i * 0.12);
+                const alpha = 0.25 - i * 0.04;
+                const waveColor = `rgba(90, 180, 220, ${alpha + 0.1})`;
+                
+                ctx.beginPath();
+                for (let x = 0; x <= width; x += 15) {
+                    const angle = (x * frequency) + (time * speed);
+                    const y = yOffset + Math.sin(angle) * amplitude;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.lineTo(width, height);
+                ctx.lineTo(0, height);
+                ctx.closePath();
+                ctx.fillStyle = waveColor;
+                ctx.fill();
+            }
+            
+            // Reflejos de luz
+            for (let i = 0; i < 60; i++) {
+                const x = (Math.sin(time * 1.3 + i) * 0.5 + 0.5) * width;
+                const y = height * 0.45 + Math.sin(time * 1.8 + i) * 25;
+                ctx.beginPath();
+                ctx.arc(x, y, Math.random() * 2 + 1, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 250, 220, ${0.2 + Math.sin(time * 2 + i) * 0.1})`;
+                ctx.fill();
+            }
+            
+            // Estrellitas acuáticas
+            for (let i = 0; i < 30; i++) {
+                const px = (i * 131) % width;
+                const py = (Math.sin(time * 0.9 + i) * 15) + (height * 0.2);
+                ctx.beginPath();
+                ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 245, 200, 0.6)`;
+                ctx.fill();
+            }
+            
+            time += 0.025;
+            requestAnimationFrame(drawOcean);
+        }
+        
+        resizeCanvas();
+        drawOcean();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+        
+        // ---------- 2. BURBUJAS DECORATIVAS ----------
+        const bubblesContainer = document.getElementById('bubblesContainer');
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random() * 30 + 10;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.bottom = '-20px';
+            const duration = Math.random() * 8 + 4;
+            bubble.style.animationDuration = duration + 's';
+            bubble.style.animationDelay = Math.random() * 5 + 's';
+            bubble.style.background = `rgba(255, 220, 180, ${Math.random() * 0.4 + 0.2})`;
+            bubblesContainer.appendChild(bubble);
+            setTimeout(() => {
+                bubble.remove();
+            }, duration * 1000);
+        }
+        setInterval(createBubble, 700);
+        for (let i = 0; i < 15; i++) {
+            setTimeout(() => createBubble(), i * 200);
+        }
+        
+        // ---------- 3. LÓGICA DE LA FRASE SECRETA ----------
+        const secretInput = document.getElementById('secretInput');
+        const screenOceanDiv = document.getElementById('screenOcean');
+        const screenLoveDiv = document.getElementById('screenLove');
+        const particlesContainer = document.getElementById('floatingParticles');
+        
+        // Frase secreta exacta
+        const SECRET_PHRASE = "the minds inner sanctum";
+        
+        let revealed = false;
+        
+        // Función para generar partículas sutiles (menos recargado que corazones)
+        let particleInterval;
+        function startSubtleParticles() {
+            if (particleInterval) clearInterval(particleInterval);
+            particleInterval = setInterval(() => {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const symbols = ['✦', '·', '•', '✧', '∘', '○', '◌', '✵'];
+                particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.fontSize = (Math.random() * 20 + 12) + 'px';
+                particle.style.animationDuration = Math.random() * 7 + 5 + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                particlesContainer.appendChild(particle);
+                setTimeout(() => particle.remove(), 8000);
+            }, 400);
+        }
+        
+        // Función para revelar el mensaje
+        function revealLoveMessage() {
+            if (revealed) return;
+            revealed = true;
+            
+            // Ocultar pantalla del océano
+            screenOceanDiv.style.opacity = '0';
+            screenOceanDiv.style.visibility = 'hidden';
+            
+            // Mostrar pantalla de amor
+            screenLoveDiv.style.visibility = 'visible';
+            screenLoveDiv.style.opacity = '1';
+            
+            // Iniciar partículas sutiles
+            startSubtleParticles();
+            
+            // Efecto de destello elegante al inicio
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const burst = document.createElement('div');
+                    burst.classList.add('particle');
+                    burst.innerHTML = ['✦', '✧', '·', '•'][Math.floor(Math.random() * 4)];
+                    burst.style.left = Math.random() * 100 + '%';
+                    burst.style.top = '50%';
+                    burst.style.fontSize = (Math.random() * 24 + 12) + 'px';
+                    burst.style.animation = 'riseParticle 1.8s linear forwards';
+                    burst.style.opacity = '0.6';
+                    particlesContainer.appendChild(burst);
+                    setTimeout(() => burst.remove(), 1800);
+                }, i * 35);
+            }
+        }
+        
+        // Función para validar la frase
+        function normalizeAndValidate(inputValue) {
+            let normalized = inputValue.trim().toLowerCase().replace(/\s+/g, ' ');
+            return normalized === SECRET_PHRASE;
+        }
+        
+        // Efecto de error visual
+        function showError() {
+            const inputContainer = document.querySelector('.input-container');
+            if (inputContainer) {
+                inputContainer.classList.add('error-shake');
+                setTimeout(() => {
+                    inputContainer.classList.remove('error-shake');
+                }, 400);
+            }
+            const hint = document.querySelector('.romantic-hint');
+            const originalHint = hint.innerHTML;
+            hint.innerHTML = '❀ La frase no es correcta... vuelve a intentarlo ❀';
+            hint.style.color = '#ffaa99';
+            setTimeout(() => {
+                hint.innerHTML = originalHint;
+                hint.style.color = '#ffddcc';
+            }, 2000);
+            
+            secretInput.value = '';
+            secretInput.placeholder = 'Intenta de nuevo...';
+            setTimeout(() => {
+                secretInput.placeholder = '✧ Escribe la frase secreta... ✧';
+            }, 1500);
+        }
+        
+        // Evento: cuando el usuario presiona Enter
+        secretInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (revealed) return;
+                
+                const userInput = secretInput.value;
+                if (normalizeAndValidate(userInput)) {
+                    revealLoveMessage();
+                } else {
+                    showError();
+                }
+            }
+        });
+        
+        // Efecto sutil mientras escribe
+        secretInput.addEventListener('input', function() {
+            if (!revealed) {
+                const container = document.querySelector('.input-container');
+                if (container) {
+                    container.style.transform = 'scale(1.01)';
+                    setTimeout(() => {
+                        if (container) container.style.transform = '';
+                    }, 150);
+                }
+            }
+        });
+        
+        // Pista que cambia después de unos segundos
+        setTimeout(() => {
+            const hint = document.querySelector('.romantic-hint');
+            if (hint && !revealed && screenOceanDiv.style.opacity !== '0') {
+                hint.innerHTML = '🔑 La clave está en la mente... 🔑';
+                setTimeout(() => {
+                    if (hint && !revealed && screenOceanDiv.style.opacity !== '0') {
+                        hint.innerHTML = '💭 Susurra las palabras mágicas... 💭';
+                    }
+                }, 3500);
+            }
+        }, 4000);
+        
+        // Ajuste responsivo
+        window.addEventListener('resize', () => {
+            if (screenLoveDiv.style.visibility === 'visible') {
+                // Mantener partículas fluidas
+            }
+        });
+        
+        // Mensaje oculto en consola
+        console.log('%c✨ La frase secreta espera ser descubierta... Feliz Aniversario ✨', 'color: #c9b6a4; font-size: 14px; font-family: monospace;');
+        
+        // Pequeño brillo inicial
+        setTimeout(() => {
+            if (!revealed) {
+                const inputEl = secretInput;
+                inputEl.style.transition = 'all 0.3s';
+                inputEl.style.boxShadow = '0 0 12px rgba(255,200,180,0.5)';
+                setTimeout(() => {
+                    if (!revealed) inputEl.style.boxShadow = '';
+                }, 1000);
+            }
+        }, 1000);
+    })();
+</script>
+</body>
+</html>
